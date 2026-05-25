@@ -1,0 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;
+    --primary: 0 0% 8%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 20 30% 96%;
+    --secondary-foreground: 0 0% 8%;
+    --accent: 340 60% 65%;
+    --accent-foreground: 0 0% 100%;
+    --muted: 20 20% 95%;
+    --muted-foreground: 0 0% 45%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 8%;
+    --border: 20 20% 90%;
+    --input: 20 20% 90%;
+    --ring: 340 60% 65%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --radius: 1rem;
+    
+    --gradient-start: 340 70% 95%;
+    --gradient-mid: 20 60% 95%;
+    --gradient-end: 40 50% 97%;
+    
+    --shadow-soft: 0 4px 60px -10px hsl(340 60% 65% / 0.15);
+    --shadow-card: 0 2px 30px -10px hsl(0 0% 0% / 0.08);
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 95%;
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 8%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 95%;
+    --accent: 340 60% 55%;
+    --accent-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 95%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 340 60% 55%;
+    
+    --gradient-start: 340 30% 10%;
+    --gradient-mid: 20 20% 8%;
+    --gradient-end: 40 15% 6%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Outfit', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .text-hero {
+    @apply text-5xl font-semibold leading-[1.1] tracking-tight md:text-7xl lg:text-8xl;
+  }
+  .text-section {
+    @apply text-2xl font-semibold leading-[1.2];
+  }
+  .text-body {
+    @apply text-base leading-[1.6];
+  }
+  .text-body-lg {
+    @apply text-lg leading-[1.6];
+  }
+  .text-small {
+    @apply text-sm leading-[1.5];
+  }
+  
+  .gradient-bg {
+    background: linear-gradient(-45deg,
+      hsl(var(--gradient-start)),
+      hsl(var(--gradient-mid)),
+      hsl(var(--gradient-end)),
+      hsl(var(--gradient-start)));
+    background-size: 400% 400%;
+    animation: gradient-move 15s ease infinite;
+  }
+  
+  .gradient-radial {
+    background: radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      hsl(340 70% 92% / 0.6) 0%,
+      hsl(20 60% 95% / 0.3) 40%,
+      transparent 70%
+    );
+  }
+  
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--muted-foreground)) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+}
+
+@keyframes gradient-move {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.5s ease-out forwards;
+}
+
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(50px, -50px) scale(1.2); }
+  66% { transform: translate(-30px, 30px) scale(0.8); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.animate-blob {
+  animation: blob 4s infinite;
+}
+
+@keyframes bounce-high {
+  0%, 100% {
+    transform: translateY(-20px);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.animate-bounce-high {
+  animation: bounce-high 1.5s infinite;
+}

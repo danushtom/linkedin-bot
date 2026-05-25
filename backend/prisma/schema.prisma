@@ -1,0 +1,163 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// Bot Profile - Each bot configuration (LinkedIn, Twitter, Instagram, etc.)
+model Bot {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  botId         String   @unique // e.g., "linkedin_personal"
+  platform      String   // "linkedin", "twitter", "instagram", "slack"
+  status        String   @default("enabled") // "enabled", "disabled", "paused"
+  schedule      String?  // e.g., "daily@09:30"
+  tone          String   @default("professional_friendly")
+  aiModel       String   @default("gpt-4o-mini")
+  
+  // Authentication
+  accessToken   String?
+  refreshToken  String?
+  expiresAt     DateTime?
+  
+  // Metadata
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  drafts        Draft[]
+  analytics     Analytics[]
+  
+  @@map("bots")
+}
+
+// Content Buckets - Theme categories for content
+model ContentBucket {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  bucket      String   @unique // e.g., "career_advice", "tech_insight"
+  description String?
+  templates   Template[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("content_buckets")
+}
+
+// Templates - Post structure templates
+model Template {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  bucketId        String   @db.ObjectId
+  bucket          ContentBucket @relation(fields: [bucketId], references: [id], onDelete: Cascade)
+  
+  type            String   // "hook_value_cta", "story_format", "list_format"
+  name            String
+  structure       String   // Description of the structure
+  variables       String[] // Array of variable names needed
+  exampleContent  String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@map("templates")
+}
+
+// Topics - Generated content ideas
+model Topic {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  bucket      String   // Reference to bucket name
+  topic       String
+  outline     String[] // Bullet points
+  used        Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("topics")
+}
+
+// Drafts - Generated content waiting to be posted
+model Draft {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  botId         String   @db.ObjectId
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  
+  status        String   @default("draft") // "draft", "scheduled", "posted", "failed"
+  bucket        String
+  topic         String
+  outline       String[]
+  finalPost     String
+  templateType  String?
+  
+  // Scheduling
+  scheduledFor  DateTime?
+  postedAt      DateTime?
+  
+  // Platform-specific data
+  platformPostId String? // ID from the platform after posting
+  
+  // Error handling
+  attempts      Int      @default(0)
+  lastError     String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@map("drafts")
+}
+
+// Analytics - Track post performance
+model Analytics {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  botId       String   @db.ObjectId
+  bot         Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  
+  postId      String   // Platform-specific post ID
+  platform    String
+  
+  // Metrics
+  impressions Int      @default(0)
+  likes       Int      @default(0)
+  comments    Int      @default(0)
+  shares      Int      @default(0)
+  clicks      Int      @default(0)
+  
+  // Content metadata
+  category    String   // Bucket category
+  topic       String
+  
+  // Timestamps
+  postedAt    DateTime
+  fetchedAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("analytics")
+}
+
+// Schedule - Posting schedule configuration
+model Schedule {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  botId       String   @unique
+  
+  // Schedule config
+  frequency   String   // "daily", "weekly", "custom"
+  time        String   // "09:30"
+  timezone    String   @default("UTC")
+  daysOfWeek  Int[]    // [1,2,3,4,5] for weekdays
+  
+  // Rotation settings
+  bucketRotation String[] // Order of buckets to rotate through
+  currentIndex   Int      @default(0)
+  
+  enabled     Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("schedules")
+}
